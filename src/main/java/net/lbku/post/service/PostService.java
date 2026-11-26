@@ -20,7 +20,8 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -66,6 +67,15 @@ public final class PostService {
 
         List<Game> games = this.lolFandomClient.getGames(config);
 
+        Set<String> gameIds = games.stream()
+                                   .map(Game::id)
+                                   .collect(Collectors.toUnmodifiableSet());
+
+        Set<String> existingGameIds = this.postedGameRepository.findAllById(gameIds)
+                                                               .stream()
+                                                               .map(PostedGame::id)
+                                                               .collect(Collectors.toUnmodifiableSet());
+
         var copy = new ArrayList<>(games);
 
         copy.sort(Comparator.comparing(Game::timestamp));
@@ -73,9 +83,7 @@ public final class PostService {
         for (Game game : copy) {
             String id = game.id();
 
-            Optional<PostedGame> optionalGame = this.postedGameRepository.findById(id);
-
-            if (optionalGame.isPresent()) {
+            if (existingGameIds.contains(id)) {
                 continue;
             }
 
