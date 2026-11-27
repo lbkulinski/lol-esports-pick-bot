@@ -2,7 +2,7 @@ package net.lbku.lol.client;
 
 import net.lbku.lol.dto.GameWrapper;
 import net.lbku.lol.exception.LolFandomException;
-import net.lbku.lol.model.ChampionConfiguration;
+import net.lbku.lol.model.ChampionConfig;
 import net.lbku.lol.dto.Game;
 import net.lbku.lol.dto.GameResponse;
 import org.jspecify.annotations.NullMarked;
@@ -48,7 +48,7 @@ public final class LolFandomClient {
         this.restClient = builder.build();
     }
 
-    public List<Game> getGames(ChampionConfiguration config) {
+    public List<Game> getGames(ChampionConfig config) {
         Objects.requireNonNull(config);
 
         URI uri = this.buildUri(config);
@@ -78,7 +78,7 @@ public final class LolFandomClient {
                            .toList();
     }
 
-    private URI buildUri(ChampionConfiguration config) {
+    private URI buildUri(ChampionConfig config) {
         var whereClause = GAME_QUERY_WHERE_TEMPLATE.formatted(config.displayName());
 
         var params = new LinkedMultiValueMap<String, String>();

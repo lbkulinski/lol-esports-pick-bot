@@ -8,14 +8,14 @@ import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbParti
 import java.util.Objects;
 
 @Builder(toBuilder = true)
-@DynamoDbImmutable(builder = ChampionConfiguration.ChampionConfigurationBuilder.class)
+@DynamoDbImmutable(builder = ChampionConfig.ChampionConfigBuilder.class)
 @NullMarked
-public record ChampionConfiguration(
+public record ChampionConfig(
     @DynamoDbPartitionKey String id,
     String displayName,
     boolean enabled
 ) {
-    public ChampionConfiguration {
+    public ChampionConfig {
         Objects.requireNonNull(id);
         Objects.requireNonNull(displayName);
     }
