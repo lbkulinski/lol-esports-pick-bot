@@ -22,20 +22,20 @@ import java.util.stream.Collectors;
 public final class PostService {
     private static final String CONTENT_TEMPLATE = "%s played me at %s! %s";
 
-    private final DiscordWebhookClient webhookClient;
     private final ChampionConfigurationRepository configRepository;
+    private final DiscordWebhookClient webhookClient;
     private final LolFandomClient lolFandomClient;
     private final PostedGameRepository postedGameRepository;
 
     @Autowired
     public PostService(
-        DiscordWebhookClient webhookClient,
         ChampionConfigurationRepository configRepository,
+        DiscordWebhookClient webhookClient,
         LolFandomClient lolFandomClient,
         PostedGameRepository postedGameRepository
     ) {
-        this.webhookClient = webhookClient;
         this.configRepository = configRepository;
+        this.webhookClient = webhookClient;
         this.lolFandomClient = lolFandomClient;
         this.postedGameRepository = postedGameRepository;
     }
@@ -61,14 +61,12 @@ public final class PostService {
                                                                .map(PostedGame::id)
                                                                .collect(Collectors.toUnmodifiableSet());
 
-        var copy = new ArrayList<>(games);
+        var sortedGames = new ArrayList<>(games);
 
-        copy.sort(Comparator.comparing(Game::timestamp));
+        sortedGames.sort(Comparator.comparing(Game::timestamp));
 
-        for (Game game : copy) {
-            String id = game.id();
-
-            if (existingGameIds.contains(id)) {
+        for (Game game : sortedGames) {
+            if (existingGameIds.contains(game.id())) {
                 continue;
             }
 
@@ -77,18 +75,10 @@ public final class PostService {
             this.webhookClient.post(content);
 
             var newGame = PostedGame.builder()
-                                    .id(id)
+                                    .id(game.id())
                                     .build();
 
             this.postedGameRepository.save(newGame);
-
-            try {
-                Thread.sleep(10_000L);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-
-                throw new RuntimeException(e);
-            }
         }
     }
 }
