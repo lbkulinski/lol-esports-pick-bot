@@ -9,13 +9,11 @@ import java.util.Objects;
 @NullMarked
 public record Secret(
     RollbarSecret rollbar,
-    FandomSecret fandom,
-    BlueskySecret bluesky
+    DiscordSecret discord
 ) {
     public Secret {
         Objects.requireNonNull(rollbar);
-        Objects.requireNonNull(fandom);
-        Objects.requireNonNull(bluesky);
+        Objects.requireNonNull(discord);
     }
 
     public record RollbarSecret(String accessToken) {
@@ -29,33 +27,14 @@ public record Secret(
         }
     }
 
-    public record FandomSecret(
-        String username,
-        String password
-    ) {
-        public FandomSecret {
-            Objects.requireNonNull(username);
-            Objects.requireNonNull(password);
+    public record DiscordSecret(String webhookUrl) {
+        public DiscordSecret {
+            Objects.requireNonNull(webhookUrl);
         }
 
         @Override
         public String toString() {
-            return "FandomSecret{username=***, password=***}";
-        }
-    }
-
-    public record BlueskySecret(
-        String identifier,
-        String appPassword
-    ) {
-        public BlueskySecret {
-            Objects.requireNonNull(identifier);
-            Objects.requireNonNull(appPassword);
-        }
-
-        @Override
-        public String toString() {
-            return "BlueskySecret{identifier=***, appPassword=***}";
+            return "DiscordSecret{webhookUrl=***}";
         }
     }
 }
