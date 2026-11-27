@@ -27,8 +27,7 @@ public final class LolFandomClient {
 
     private static final Set<String> GAME_QUERY_TABLES = Set.of(
         "ScoreboardPlayers",
-        "ScoreboardGames"
-    );
+        "ScoreboardGames");
 
     private static final String GAME_QUERY_WHERE_TEMPLATE = """
         ScoreboardPlayers.Champion = '%s' \
@@ -40,8 +39,7 @@ public final class LolFandomClient {
         "ScoreboardGames.Tournament",
         "ScoreboardPlayers.DateTime_UTC",
         "ScoreboardPlayers.PlayerWin",
-        "ScoreboardGames.VOD"
-    );
+        "ScoreboardGames.VOD");
 
     private final RestClient restClient;
 

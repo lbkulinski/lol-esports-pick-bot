@@ -19,9 +19,7 @@ public final class ChampionConfigurationRepository {
         DynamoDbEnhancedClient dynamoDbClient,
         @Value("${app.aws.dynamodb.tables.champion-configurations}") String tableName
     ) {
-        TableSchema<ChampionConfiguration> tableSchema = TableSchema.fromImmutableClass(
-            ChampionConfiguration.class
-        );
+        var tableSchema = TableSchema.fromImmutableClass(ChampionConfiguration.class);
 
         this.configurations = dynamoDbClient.table(tableName, tableSchema);
     }
