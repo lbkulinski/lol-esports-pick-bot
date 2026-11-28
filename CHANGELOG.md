@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-11-28
+
+### Changed
+
+- Upgraded Spring Cloud from 2025.1.1 to 2026.0.0.
+- Upgraded the AWS SDK from 2.41.34 to 2.59.9.
+- Upgraded Rollbar from 2.1.0 to 2.4.0.
+- Upgraded the AWS Secrets Manager caching client from 2.2.0 to 2.2.1.
+- Upgraded the JaCoCo Maven plugin from 0.8.14 to 0.8.16.
+
 ## [1.0.0] - 2026-11-28
 
 First versioned release. Changes are relative to the previous unversioned build.
@@ -37,5 +47,6 @@ First versioned release. Changes are relative to the previous unversioned build.
 - Fandom (MediaWiki) login and its credentials.
 - The log message for each posted game.
 
-[unreleased]: https://github.com/lbkulinski/lol-esports-pick-bot/compare/v1.0.0...HEAD
+[unreleased]: https://github.com/lbkulinski/lol-esports-pick-bot/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/lbkulinski/lol-esports-pick-bot/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/lbkulinski/lol-esports-pick-bot/releases/tag/v1.0.0
