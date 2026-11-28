@@ -95,4 +95,6 @@ A game is marked as posted only after the Discord post succeeds. The webhook is 
 
 - Record user-visible and operational changes under `[Unreleased]` in `CHANGELOG.md`, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format
 - Pushing a `v*` tag **deploys to production**. The tag must match the `pom.xml` version and point to a commit on `main`. Never create or push a tag unless asked
+- A release publishes a Lambda version and moves the `live` alias to it. SnapStart snapshots the application after startup, so do not fetch or cache anything at startup that must be fresh on each invocation
 - Pin third-party GitHub Actions to a full commit SHA, and keep AWS credentials out of jobs that run them where possible
+- In `release.yaml`, keep the `deploy` and `release` jobs separate: only `deploy` can request AWS credentials, and only `release` can write to the repository. Otherwise keep it aligned with the equivalent workflow in the owner's other Lambda
