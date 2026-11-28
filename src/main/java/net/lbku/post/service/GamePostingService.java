@@ -30,7 +30,7 @@ public final class GamePostingService {
     }
 
     public void postNewGames() {
-        for (ChampionConfig config : this.configService.getActiveConfigs()) {
+        for (ChampionConfig config : this.configService.getEnabledConfigs()) {
             for (Game game : this.gameService.findUnpostedGames(config)) {
                 this.postGame(game);
 

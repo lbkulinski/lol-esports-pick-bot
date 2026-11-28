@@ -18,7 +18,7 @@ public final class ChampionConfigService {
         this.configRepository = configRepository;
     }
 
-    public List<ChampionConfig> getActiveConfigs() {
+    public List<ChampionConfig> getEnabledConfigs() {
         return this.configRepository.findAll()
                                     .stream()
                                     .filter(ChampionConfig::enabled)
