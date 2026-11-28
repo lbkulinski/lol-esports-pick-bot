@@ -1,0 +1,144 @@
+name: lol-esports-pick-bot – Deploy to AWS Lambda
+
+on:
+  push:
+    tags: [ "v*" ]
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check that the tagged commit is on main
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "Tag ${GITHUB_REF_NAME} points to a commit that is not on main" >&2
+            exit 1
+          fi
+
+      - name: Setup JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: corretto
+          java-version: 25
+          cache: maven
+
+      - name: Read project version from pom.xml
+        id: ver
+        run: |
+          set -Eeuo pipefail
+          VERSION="$(mvn -q -DforceStdout help:evaluate -Dexpression=project.version)"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Check that the tag matches the pom version
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          if [ "${GITHUB_REF_NAME#v}" != "$VERSION" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match pom version ${VERSION}" >&2
+            exit 1
+          fi
+
+      - name: Build and test with Maven
+        id: package
+        run: |
+          set -Eeuo pipefail
+          mvn -B clean verify
+
+          BUILD_DIR="$(mvn -q -DforceStdout help:evaluate -Dexpression=project.build.directory)"
+          FINAL_NAME="$(mvn -q -DforceStdout help:evaluate -Dexpression=project.build.finalName)"
+          JAR_FILE="${BUILD_DIR}/${FINAL_NAME}-aws.jar"
+
+          if [ ! -f "${JAR_FILE}" ]; then
+            echo "Expected shaded AWS jar not found at ${JAR_FILE}" >&2
+            ls -lah "${BUILD_DIR}" >&2
+            exit 1
+          fi
+
+          echo "deployment-file=${JAR_FILE}" >> "$GITHUB_OUTPUT"
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Upload artifact to S3
+        env:
+          JAR_FILE: ${{ steps.package.outputs.deployment-file }}
+          S3_BUCKET_NAME: ${{ vars.S3_BUCKET_NAME }}
+        run: aws s3 cp "$JAR_FILE" "s3://${S3_BUCKET_NAME}/${GITHUB_SHA}.jar"
+
+      - name: Update Lambda from S3
+        env:
+          LAMBDA_FUNCTION_NAME: ${{ vars.LAMBDA_FUNCTION_NAME }}
+          S3_BUCKET_NAME: ${{ vars.S3_BUCKET_NAME }}
+        run: |
+          aws lambda update-function-code \
+            --function-name "$LAMBDA_FUNCTION_NAME" \
+            --s3-bucket "$S3_BUCKET_NAME" \
+            --s3-key "${GITHUB_SHA}.jar" \
+            --publish \
+            --query Version \
+            --output text
+
+      - name: Upload jar for the release
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-jar
+          path: ${{ steps.package.outputs.deployment-file }}
+          if-no-files-found: error
+
+  release:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Download jar
+        uses: actions/download-artifact@v8
+        with:
+          name: release-jar
+          path: dist
+
+      - name: Extract release notes from CHANGELOG.md
+        env:
+          VERSION: ${{ needs.deploy.outputs.version }}
+        run: |
+          awk -v ver="$VERSION" '
+            /^## / { found = index($0, "## [" ver "]") == 1; next }
+            /^\[[^]]+\]:/ { found = 0 }
+            found
+          ' CHANGELOG.md > RELEASE_NOTES.md
+
+          if [ ! -s RELEASE_NOTES.md ]; then
+            echo "No changelog section found for ${VERSION}." > RELEASE_NOTES.md
+          fi
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: lol-esports-pick-bot ${{ github.ref_name }}
+          body_path: RELEASE_NOTES.md
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: dist/*.jar

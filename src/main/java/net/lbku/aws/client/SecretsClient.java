@@ -33,6 +33,10 @@ public final class SecretsClient {
     public AppSecret getAppSecret() {
         String secretString = this.secretCache.getSecretString(this.appSecretId);
 
+        if (secretString == null || secretString.isBlank()) {
+            throw new SecretsClientException("Secret string is null or empty");
+        }
+
         try {
             return this.jsonMapper.readValue(secretString, AppSecret.class);
         } catch (JacksonException e) {
