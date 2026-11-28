@@ -9,7 +9,7 @@ Each invocation:
 1. Reads the enabled champions from DynamoDB.
 2. Fetches up to 50 recent games with a VOD for each champion from [Leaguepedia](https://lol.fandom.com).
 3. Skips games that have already been posted.
-4. Posts the rest to a Discord webhook, oldest first, and records each one after it is posted.
+4. Posts the rest to a Discord webhook, oldest first, and records each one after Discord confirms the message.
 
 Messages are written from the champion's point of view:
 

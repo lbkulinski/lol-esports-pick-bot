@@ -36,6 +36,8 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 class DiscordWebhookClientTest {
     private static final String WEBHOOK = "https://discord.example/api/webhooks/123/secret-token";
 
+    private static final String EXECUTE_URL = WEBHOOK + "?wait=true";
+
     @Mock
     private SecretsClient secretsClient;
 
@@ -65,7 +67,7 @@ class DiscordWebhookClientTest {
         @ValueSource(ints = {200, 204})
         void post_successStatus_sendsContentAsJsonToWebhook(int status) {
             stubWebhookUrl(WEBHOOK);
-            server.expect(requestTo(WEBHOOK))
+            server.expect(requestTo(EXECUTE_URL))
                   .andExpect(method(HttpMethod.POST))
                   .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                   .andExpect(content().json("{\"content\": \"hello\"}", JsonCompareMode.STRICT))
@@ -76,11 +78,22 @@ class DiscordWebhookClientTest {
             server.verify();
         }
 
+        @Test
+        void post_webhookUrlWithQuery_keepsItAndAddsWait() {
+            stubWebhookUrl(WEBHOOK + "?thread_id=42");
+            server.expect(requestTo(WEBHOOK + "?thread_id=42&wait=true"))
+                  .andRespond(withStatus(HttpStatus.OK));
+
+            client.post("hello");
+
+            server.verify();
+        }
+
         @ParameterizedTest
         @ValueSource(ints = {400, 401, 404, 429, 500, 503})
         void post_errorStatus_throwsWithoutLeakingWebhookUrl(int status) {
             stubWebhookUrl(WEBHOOK);
-            server.expect(requestTo(WEBHOOK)).andRespond(withStatus(HttpStatus.valueOf(status)));
+            server.expect(requestTo(EXECUTE_URL)).andRespond(withStatus(HttpStatus.valueOf(status)));
 
             assertThatThrownBy(() -> client.post("hello"))
                 .isInstanceOf(DiscordException.class)
@@ -92,7 +105,7 @@ class DiscordWebhookClientTest {
         @ValueSource(ints = {302, 304})
         void post_nonSuccessStatusNotTreatedAsErrorByRestClient_throwsWithStatusCode(int status) {
             stubWebhookUrl(WEBHOOK);
-            server.expect(requestTo(WEBHOOK)).andRespond(withStatus(HttpStatus.valueOf(status)));
+            server.expect(requestTo(EXECUTE_URL)).andRespond(withStatus(HttpStatus.valueOf(status)));
 
             assertThatThrownBy(() -> client.post("hello"))
                 .isInstanceOf(DiscordException.class)
@@ -102,7 +115,7 @@ class DiscordWebhookClientTest {
         @Test
         void post_networkError_throwsWithoutLeakingWebhookUrl() {
             stubWebhookUrl(WEBHOOK);
-            server.expect(requestTo(WEBHOOK))
+            server.expect(requestTo(EXECUTE_URL))
                   .andRespond(withException(new IOException("connection reset")));
 
             assertThatThrownBy(() -> client.post("hello"))

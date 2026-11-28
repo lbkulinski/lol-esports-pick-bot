@@ -67,12 +67,14 @@ Both tables have a string partition key `id` and no sort key.
 - Posted games (`app.aws.dynamodb.tables.posted-games`): `id` is the Leaguepedia game ID. Read with `BatchGetItem` in batches of 100
 - Model records use Lombok `@Builder` with `@DynamoDbImmutable`
 
-A game is marked as posted only after the Discord post succeeds. A failure between the two can cause a duplicate post, but never a game recorded as posted that was not.
+A game is marked as posted only after the Discord post succeeds. The webhook is called with `wait=true` for this reason: without it, Discord reports no error when a message fails to save. A failure between the two can cause a duplicate post, but never a game recorded as posted that was not.
 
 ## Known Limitations
 
 - `LolFandomClient` does not escape apostrophes or encode ampersands in champion names. The tests for both are `@Disabled`. Only Draven is tracked for now, so this has been left alone
 - Games are recorded by game ID alone, so a game with two tracked champions is posted once
+- Posts are not paced, so a large backlog can hit Discord's rate limit and end the run. Later runs post the rest
+- One Leaguepedia row missing a required `Game` field fails the whole response, and so the run
 
 ## Testing
 

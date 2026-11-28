@@ -41,6 +41,7 @@ public final class DiscordWebhookClient {
 
         try {
             uri = UriComponentsBuilder.fromUriString(webhookUrl)
+                                      .queryParam("wait", "true")
                                       .build()
                                       .toUri();
         } catch (InvalidUrlException e) {
