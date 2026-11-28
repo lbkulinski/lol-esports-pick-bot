@@ -8,11 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- Releases build, deploy and create the GitHub release in separate jobs, so the build runs without AWS credentials or a dependency cache.
-- GitHub Actions are pinned to commit SHAs, jobs have timeouts and checkouts do not keep the repository token.
-- A new push to a pull request cancels its previous build.
-- Builds use the Maven wrapper, which pins Maven 3.9.11 and verifies its checksum.
-- The deployable jar, including the one attached to GitHub releases, no longer has the `-aws` suffix.
+- The release workflow now has separate build, deploy, and release jobs.
+- Harden the GitHub Actions workflows and verify the Maven download with a SHA-256 checksum.
+- The shaded jar no longer has the `-aws` suffix.
 
 ## [1.0.1] - 2026-11-28
 

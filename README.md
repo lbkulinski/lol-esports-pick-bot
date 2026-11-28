@@ -30,7 +30,7 @@ The run stops at the first failure, which is reported to Rollbar. Games that wer
 ./mvnw clean verify
 ```
 
-The Maven wrapper downloads Maven on first use. This produces the deployable jar at `target/lol-esports-pick-bot-<version>.jar` and the coverage report at `target/site/jacoco/index.html`. The tests do not call AWS, Discord or Leaguepedia.
+This produces the shaded jar at `target/lol-esports-pick-bot-<version>.jar` and the coverage report at `target/site/jacoco/index.html`. The tests do not call AWS, Discord or Leaguepedia.
 
 ## Configuration
 
@@ -83,7 +83,7 @@ The function takes no input. Each release publishes a version and points the `li
 
 ### GitHub Actions
 
-Pull requests to `main` and pushes to `main` are built and tested. Pushing a `v*` tag builds and tests, deploys the function and moves the `live` alias, then creates a GitHub release with the jar and that version's changelog section. These run as separate jobs, so the build has no AWS credentials.
+Pull requests to `main` and pushes to `main` run `./mvnw clean verify` and upload the coverage report as the `jacoco-report` artifact. Pushing a `v*` tag runs the release workflow, which builds the jar, publishes a new Lambda version, moves the `live` alias to it, and creates a GitHub release with the jar and the version's `CHANGELOG.md` notes.
 
 To release:
 
