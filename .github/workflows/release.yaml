@@ -1,11 +1,11 @@
-name: lol-esports-pick-bot – Deploy to AWS Lambda
+name: lol-esports-pick-bot – Deploy to AWS
 
 on:
   push:
     tags: [ "v*" ]
 
 concurrency:
-  group: deploy
+  group: deploy-main
   cancel-in-progress: false
 
 permissions: {}
@@ -54,7 +54,7 @@ jobs:
             exit 1
           fi
 
-      - name: Build and test with Maven
+      - name: Build
         id: package
         run: |
           set -Eeuo pipefail
@@ -85,17 +85,53 @@ jobs:
         run: aws s3 cp "$JAR_FILE" "s3://${S3_BUCKET_NAME}/${GITHUB_SHA}.jar"
 
       - name: Update Lambda from S3
+        id: lambda
         env:
           LAMBDA_FUNCTION_NAME: ${{ vars.LAMBDA_FUNCTION_NAME }}
           S3_BUCKET_NAME: ${{ vars.S3_BUCKET_NAME }}
         run: |
-          aws lambda update-function-code \
+          set -Eeuo pipefail
+          VERSION="$(aws lambda update-function-code \
             --function-name "$LAMBDA_FUNCTION_NAME" \
             --s3-bucket "$S3_BUCKET_NAME" \
             --s3-key "${GITHUB_SHA}.jar" \
             --publish \
             --query Version \
-            --output text
+            --output text)"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Wait for the published version to be active
+        env:
+          LAMBDA_FUNCTION_NAME: ${{ vars.LAMBDA_FUNCTION_NAME }}
+          VERSION: ${{ steps.lambda.outputs.version }}
+        run: |
+          aws lambda wait published-version-active \
+            --function-name "$LAMBDA_FUNCTION_NAME" \
+            --qualifier "$VERSION"
+
+      - name: Point the live alias at the new version
+        env:
+          LAMBDA_FUNCTION_NAME: ${{ vars.LAMBDA_FUNCTION_NAME }}
+          VERSION: ${{ steps.lambda.outputs.version }}
+        run: |
+          if OUTPUT="$(aws lambda get-alias --function-name "$LAMBDA_FUNCTION_NAME" --name live 2>&1)"; then
+            aws lambda update-alias \
+              --function-name "$LAMBDA_FUNCTION_NAME" \
+              --name live \
+              --function-version "$VERSION" \
+              --query FunctionVersion \
+              --output text
+          elif grep -q "ResourceNotFoundException" <<< "$OUTPUT"; then
+            aws lambda create-alias \
+              --function-name "$LAMBDA_FUNCTION_NAME" \
+              --name live \
+              --function-version "$VERSION" \
+              --query FunctionVersion \
+              --output text
+          else
+            echo "$OUTPUT" >&2
+            exit 1
+          fi
 
       - name: Upload jar for the release
         uses: actions/upload-artifact@v7
@@ -120,6 +156,7 @@ jobs:
           path: dist
 
       - name: Extract release notes from CHANGELOG.md
+        id: notes
         env:
           VERSION: ${{ needs.deploy.outputs.version }}
         run: |
@@ -132,13 +169,17 @@ jobs:
           if [ ! -s RELEASE_NOTES.md ]; then
             echo "No changelog section found for ${VERSION}." > RELEASE_NOTES.md
           fi
+          echo "path=RELEASE_NOTES.md" >> "$GITHUB_OUTPUT"
 
-      - name: Create GitHub release
+      - name: Create GitHub Release using CHANGELOG section
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
           tag_name: ${{ github.ref_name }}
           name: lol-esports-pick-bot ${{ github.ref_name }}
-          body_path: RELEASE_NOTES.md
+          body_path: ${{ steps.notes.outputs.path }}
           overwrite_files: true
           fail_on_unmatched_files: true
-          files: dist/*.jar
+          files: |
+            dist/*.jar
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

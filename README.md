@@ -56,6 +56,8 @@ The Secrets Manager secret is a JSON string:
 }
 ```
 
+The Rollbar access token is read at startup, so SnapStart freezes it into each published version. After rotating it, make a new release.
+
 ### DynamoDB tables
 
 Both tables use a string partition key named `id`.
@@ -74,14 +76,15 @@ Posted games are recorded by game ID only, so a game that includes two tracked c
 ### Lambda
 
 - **Runtime:** Java 25
+- **SnapStart:** set to `PublishedVersions`
 - **Handler:** `org.springframework.cloud.function.adapter.aws.FunctionInvoker::handleRequest`
 - **Permissions:** `secretsmanager:DescribeSecret` and `secretsmanager:GetSecretValue` on the secret, `dynamodb:Scan` on the champion configuration table, and `dynamodb:BatchGetItem` and `dynamodb:PutItem` on the posted games table
 
-The function takes no input. Invoke it on whatever schedule you want new games to be posted.
+The function takes no input. Each release publishes a version and points the `live` alias at it. Invoke the alias, not the unqualified function, on whatever schedule you want new games to be posted. SnapStart applies only to published versions.
 
 ### GitHub Actions
 
-Pull requests to `main` and pushes to `main` are built and tested. Pushing a `v*` tag builds, tests and deploys the function, then creates a GitHub release with the jar and that version's changelog section.
+Pull requests to `main` and pushes to `main` are built and tested. Pushing a `v*` tag builds, tests and deploys the function, moves the `live` alias, then creates a GitHub release with the jar and that version's changelog section.
 
 To release:
 
@@ -96,7 +99,11 @@ git tag v<version>
 git push origin v<version>
 ```
 
-The deploy role's trust policy must allow tag refs.
+The deploy role's trust policy must allow tag refs. The role also needs these permissions:
+
+- `s3:PutObject` and `s3:GetObject` on the bucket's objects
+- `lambda:UpdateFunctionCode`, `lambda:PublishVersion`, `lambda:GetAlias`, `lambda:CreateAlias` and `lambda:UpdateAlias` on the function
+- `lambda:GetFunctionConfiguration` on the function and its versions
 
 Deployment needs these repository variables:
 
