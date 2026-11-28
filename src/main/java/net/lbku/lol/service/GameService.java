@@ -40,7 +40,7 @@ public final class GameService {
         this.postedGameRepository.save(newGame);
     }
 
-    public List<Game> getUnpostedGames(ChampionConfig config) {
+    public List<Game> findUnpostedGames(ChampionConfig config) {
         Objects.requireNonNull(config);
 
         List<Game> games = this.lolFandomClient.getGames(config);

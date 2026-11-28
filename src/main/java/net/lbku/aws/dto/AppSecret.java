@@ -7,11 +7,11 @@ import java.util.Objects;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 @NullMarked
-public record Secret(
+public record AppSecret(
     RollbarSecret rollbar,
     DiscordSecret discord
 ) {
-    public Secret {
+    public AppSecret {
         Objects.requireNonNull(rollbar);
         Objects.requireNonNull(discord);
     }

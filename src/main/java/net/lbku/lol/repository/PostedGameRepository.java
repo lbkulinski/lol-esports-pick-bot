@@ -52,12 +52,12 @@ public final class PostedGameRepository {
 
         return ListUtils.partition(distinctIds, READ_BATCH_SIZE)
                         .stream()
-                        .map(this::getBatch)
+                        .map(this::findBatch)
                         .flatMap(List::stream)
                         .toList();
     }
 
-    private List<PostedGame> getBatch(List<String> ids) {
+    private List<PostedGame> findBatch(List<String> ids) {
         var builder = ReadBatch.builder(PostedGame.class)
                                .mappedTableResource(this.postedGames);
 

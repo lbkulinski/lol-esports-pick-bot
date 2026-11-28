@@ -1,7 +1,7 @@
 package net.lbku.aws.client;
 
 import com.amazonaws.secretsmanager.caching.SecretCache;
-import net.lbku.aws.dto.Secret;
+import net.lbku.aws.dto.AppSecret;
 import net.lbku.aws.exception.SecretsClientException;
 import org.jspecify.annotations.NullMarked;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,11 +30,11 @@ public final class SecretsClient {
         this.appSecretId = appSecretId;
     }
 
-    public Secret getAppSecret() {
+    public AppSecret getAppSecret() {
         String secretString = this.secretCache.getSecretString(this.appSecretId);
 
         try {
-            return this.jsonMapper.readValue(secretString, Secret.class);
+            return this.jsonMapper.readValue(secretString, AppSecret.class);
         } catch (JacksonException e) {
             throw new SecretsClientException("Failed to parse main application secret JSON", e);
         }
