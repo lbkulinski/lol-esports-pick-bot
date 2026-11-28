@@ -56,6 +56,8 @@ The Secrets Manager secret is a JSON string:
 }
 ```
 
+The Rollbar access token is read at startup, so SnapStart freezes it into each published version. After rotating it, make a new release.
+
 ### DynamoDB tables
 
 Both tables use a string partition key named `id`.

@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- Releases wait for the published version to be active, then point the `live` alias at it, so the function can be invoked with SnapStart.
+- Releases wait for the published version to be active, then point the `live` alias at it, so the function can be invoked with SnapStart. The deploy role needs permission to read, create and update the alias and to read the version's status.
 
 ### Changed
 
