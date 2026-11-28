@@ -22,16 +22,15 @@ The run stops at the first failure, which is reported to Rollbar. Games that wer
 ## Requirements
 
 - Java 25
-- Maven 3.9 or later
 - An AWS account, a Discord webhook and a Rollbar project
 
 ## Build and test
 
 ```sh
-mvn clean verify
+./mvnw clean verify
 ```
 
-This produces the deployable jar at `target/lol-esports-pick-bot-<version>-aws.jar` and the coverage report at `target/site/jacoco/index.html`. The tests do not call AWS, Discord or Leaguepedia.
+The Maven wrapper downloads Maven on first use. This produces the deployable jar at `target/lol-esports-pick-bot-<version>.jar` and the coverage report at `target/site/jacoco/index.html`. The tests do not call AWS, Discord or Leaguepedia.
 
 ## Configuration
 
@@ -84,7 +83,7 @@ The function takes no input. Each release publishes a version and points the `li
 
 ### GitHub Actions
 
-Pull requests to `main` and pushes to `main` are built and tested. Pushing a `v*` tag builds, tests and deploys the function, moves the `live` alias, then creates a GitHub release with the jar and that version's changelog section.
+Pull requests to `main` and pushes to `main` are built and tested. Pushing a `v*` tag builds and tests, deploys the function and moves the `live` alias, then creates a GitHub release with the jar and that version's changelog section. These run as separate jobs, so the build has no AWS credentials.
 
 To release:
 
