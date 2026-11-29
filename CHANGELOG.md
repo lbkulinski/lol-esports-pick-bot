@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- The release workflow now has separate build, deploy, and release jobs.
+- Harden the GitHub Actions workflows and verify the Maven download with a SHA-256 checksum.
+- The shaded jar no longer has the `-aws` suffix.
+
 ## [1.0.1] - 2026-11-28
 
 ### Added
