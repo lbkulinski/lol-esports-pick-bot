@@ -6,11 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-06
+
 ### Changed
 
 - The release workflow now has separate build, deploy, and release jobs.
 - Harden the GitHub Actions workflows and verify the Maven download with a SHA-256 checksum.
 - The shaded jar no longer has the `-aws` suffix.
+- Upgraded the AWS SDK from 2.59.9 to 2.59.15.
+- Upgraded the Maven wrapper's Maven from 3.9.11 to 3.10.2.
+- Updated `aws-actions/configure-aws-credentials` to 6.3.2 and `softprops/action-gh-release` to 3.0.5.
 
 ## [1.0.1] - 2026-11-28
 
@@ -57,6 +62,7 @@ First versioned release. Changes are relative to the previous unversioned build.
 - Fandom (MediaWiki) login and its credentials.
 - The log message for each posted game.
 
-[unreleased]: https://github.com/lbkulinski/lol-esports-pick-bot/compare/v1.0.1...HEAD
+[unreleased]: https://github.com/lbkulinski/lol-esports-pick-bot/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/lbkulinski/lol-esports-pick-bot/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/lbkulinski/lol-esports-pick-bot/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/lbkulinski/lol-esports-pick-bot/releases/tag/v1.0.0
